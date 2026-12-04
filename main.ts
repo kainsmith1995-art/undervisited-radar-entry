@@ -49,7 +49,7 @@ function rank(games: Game[]): string[] {
     const smooth = median(d.slice(-7));
     const persistence = g.favorites / Math.max(1, g.visits);
     const engagement = Math.min(1, g.avg_session_min / 12);
-    const ageFactor = g.days_since_release < 21 ? 1.06 : 1;
+    const ageFactor = g.days_since_release <= 7 ? 1.25 : g.days_since_release < 21 ? 1.12 : 1;
     const drift = platform > 0.025 ? 1.08 : platform < -0.025 ? 0.93 : 1;
     const growth = Math.max(-0.08, 0.6 * logSlope + 0.4 * lateSlope);
     const projected = g.visits + Math.max(0, recent) * 30 * (1 + 8 * growth);
