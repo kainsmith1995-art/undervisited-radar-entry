@@ -11,11 +11,13 @@ type Game = {
 };
 
 function sourceDir(): string {
+  if (process.env.MAKEFUN_INPUT_DIR) return process.env.MAKEFUN_INPUT_DIR;
   if (fs.existsSync("/input")) return "/input";
   return path.join(process.cwd(), "examples", "input");
 }
 
 function outputDir(): string {
+  if (process.env.MAKEFUN_OUTPUT_DIR) return process.env.MAKEFUN_OUTPUT_DIR;
   if (fs.existsSync("/output")) return "/output";
   return path.join(process.cwd(), "out");
 }
