@@ -1,14 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-type Game = {
-  id: string;
-  visits: number;
-  favorites: number;
-  avg_session_min: number;
-  days_since_release: number;
-  daily_visits: number[];
-};
+type Game = { id: string; visits: number; favorites: number; avg_session_min: number; days_since_release: number; daily_visits: number[] };
 
 function sourceDir(): string {
   if (process.env.MAKEFUN_INPUT_DIR) return process.env.MAKEFUN_INPUT_DIR;
@@ -33,9 +26,7 @@ function rank(games: Game[]): string[] {
   const eligible = games.filter((g) => g.visits < 25000 && g.daily_visits.length >= 2);
   const platform = median(eligible.map((g) => {
     const d = g.daily_visits;
-    const old = median(d.slice(0, 5));
-    const recent = median(d.slice(-5));
-    return Math.log((recent + 20) / (old + 20));
+    return Math.log((median(d.slice(-5)) + 20) / (median(d.slice(0, 5)) + 20));
   }));
   const scored = eligible.map((g) => {
     const d = g.daily_visits;
@@ -71,8 +62,7 @@ function run(): void {
   fs.mkdirSync(output, { recursive: true });
   for (const file of fs.readdirSync(input).filter((f) => f.endsWith(".in"))) {
     const parsed = JSON.parse(fs.readFileSync(path.join(input, file), "utf8"));
-    const answer = { ranked: rank(parsed.games as Game[]) };
-    fs.writeFileSync(path.join(output, file.replace(/\.in$/, ".out")), JSON.stringify(answer));
+    fs.writeFileSync(path.join(output, file.replace(/\.in$/, ".out")), JSON.stringify({ ranked: rank(parsed.games as Game[]) }));
   }
 }
 
