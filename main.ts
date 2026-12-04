@@ -54,8 +54,11 @@ function rank(games: Game[]): string[] {
     const growth = Math.max(-0.08, 0.6 * logSlope + 0.4 * lateSlope);
     const projected = g.visits + Math.max(0, recent) * 30 * (1 + 8 * growth);
     const momentum = Math.log1p(Math.max(0, projected)) + 7 * growth;
-    const score = ageFactor * drift * (momentum + 8 * persistence + 0.7 * engagement)
-      + 0.22 * Math.log1p(smooth) - 0.35 * Math.max(0, -growth);
+    const spike = recent / Math.max(1, mid);
+    const score = ageFactor * drift * (1.35 * Math.log1p(g.visits) + momentum
+      + 12 * persistence + 1.5 * Math.log1p(g.avg_session_min))
+      + 0.18 * Math.log1p(smooth) - 0.35 * Math.max(0, -growth)
+      - 0.65 * Math.max(0, spike - 3) + 0.25 * engagement;
     return { id: g.id, score, visits: g.visits };
   });
   scored.sort((a, b) => b.score - a.score || b.visits - a.visits || a.id.localeCompare(b.id));
