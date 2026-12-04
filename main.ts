@@ -49,13 +49,13 @@ function rank(games: Game[]): string[] {
     const smooth = median(d.slice(-7));
     const persistence = g.favorites / Math.max(1, g.visits);
     const engagement = Math.min(1, g.avg_session_min / 12);
-    const ageFactor = g.days_since_release < 14 ? 1.08 : 1;
-    const drift = platform > 0.025 ? 1.12 : platform < -0.025 ? 0.88 : 1;
-    const growth = Math.max(0, 0.55 * logSlope + 0.45 * lateSlope);
-    const projected = recent * Math.exp(Math.min(0.18, growth * 30)) * 30;
-    const momentum = Math.log1p(Math.max(0, projected)) + 22 * growth;
-    const score = ageFactor * drift * (momentum + 5 * persistence + 0.9 * engagement)
-      + 0.15 * Math.log1p(smooth) - 0.18 * Math.max(0, logSlope < -0.03 ? -logSlope * 100 : 0);
+    const ageFactor = g.days_since_release < 21 ? 1.06 : 1;
+    const drift = platform > 0.025 ? 1.08 : platform < -0.025 ? 0.93 : 1;
+    const growth = Math.max(-0.08, 0.6 * logSlope + 0.4 * lateSlope);
+    const projected = g.visits + Math.max(0, recent) * 30 * (1 + 8 * growth);
+    const momentum = Math.log1p(Math.max(0, projected)) + 7 * growth;
+    const score = ageFactor * drift * (momentum + 8 * persistence + 0.7 * engagement)
+      + 0.22 * Math.log1p(smooth) - 0.35 * Math.max(0, -growth);
     return { id: g.id, score, visits: g.visits };
   });
   scored.sort((a, b) => b.score - a.score || b.visits - a.visits || a.id.localeCompare(b.id));
